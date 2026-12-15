@@ -44,7 +44,7 @@ import type {
   PreparedChatTurn,
   SessionUpdateResult,
 } from '../../../core/runtime/types';
-import { TOOL_ENTER_PLAN_MODE, TOOL_SKILL } from '../../../core/tools/toolNames';
+import { TOOL_AGENT_OUTPUT, TOOL_ENTER_PLAN_MODE, TOOL_SKILL } from '../../../core/tools/toolNames';
 import type {
   ApprovalDecision,
   ChatMessage,
@@ -725,9 +725,12 @@ export class ClaudianService implements ChatRuntime {
 
     // Always register subagent hooks — closures resolve provider at execution time
     // so hooks work even when provider is set after the persistent query starts.
-    hooks.Stop = [createStopSubagentHook(
-      () => this._subagentStateProvider?.() ?? { hasRunning: false }
-    )];
+    hooks.Stop = [createStopSubagentHook(() => {
+      const state = this._subagentStateProvider?.() ?? { hasRunning: false };
+      const taskOutputAvailable = this.currentAllowedTools === null
+        || this.currentAllowedTools.includes(TOOL_AGENT_OUTPUT);
+      return { ...state, taskOutputAvailable };
+    })];
 
     return hooks;
   }

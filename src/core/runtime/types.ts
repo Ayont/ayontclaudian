@@ -115,6 +115,13 @@ export type ChatRewindMode = 'conversation' | 'code-and-conversation';
 
 export interface SubagentRuntimeState {
   hasRunning: boolean;
+  /**
+   * Whether the `TaskOutput` tool is actually available to the model in the
+   * current query (not excluded by `allowedTools`/`disallowedTools`).
+   * Omit or `true` when unknown/unrestricted — only set to `false` when the
+   * caller can positively confirm the tool is unavailable.
+   */
+  taskOutputAvailable?: boolean;
 }
 
 export interface ChatTurnMetadata {

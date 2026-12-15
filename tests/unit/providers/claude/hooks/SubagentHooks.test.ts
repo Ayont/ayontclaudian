@@ -79,5 +79,32 @@ describe('SubagentHooks', () => {
       );
       expect(hook.matcher).toBeUndefined();
     });
+
+    it('blocks without naming TaskOutput when it is not available to the model', async () => {
+      const state: SubagentHookState = {
+        hasRunning: true,
+        taskOutputAvailable: false,
+      };
+
+      const hook = createStopSubagentHook(() => state);
+      const result = await hook.hooks[0](createHookInput(), undefined, { signal: new AbortController().signal });
+
+      expect(result).toEqual({
+        decision: 'block',
+        reason: expect.stringContaining('still running'),
+      });
+      expect((result as any).reason).not.toContain('TaskOutput');
+    });
+
+    it('still mentions TaskOutput when availability is unknown (backward compatible default)', async () => {
+      const state: SubagentHookState = {
+        hasRunning: true,
+      };
+
+      const hook = createStopSubagentHook(() => state);
+      const result = await hook.hooks[0](createHookInput(), undefined, { signal: new AbortController().signal });
+
+      expect((result as any).reason).toContain('TaskOutput');
+    });
   });
 });
